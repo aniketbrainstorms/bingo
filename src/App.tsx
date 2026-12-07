@@ -143,4 +143,13 @@ export default function App() {
 
 function PlayerTile({ player, slot, self }: { player?: Player; slot: 1 | 2; self: boolean }) { return <div className="player-tile"><div className="avatar">{player?.display_name?.slice(0,1).toUpperCase() ?? <Users size={18}/>}</div><span className="field-label">PLAYER {slot}</span><strong>{player?.display_name ?? 'Waiting for player…'}</strong><small>{player ? (self ? 'YOU' : 'CONNECTED') : 'INVITE A FRIEND'}</small></div>; }
 function ScoreCard({ player, active }: { player?: Player; active: boolean }) { return <div className={`score-card ${active ? 'active' : ''}`}><span>{player?.display_name ?? 'Opponent'}</span><strong>{String(player?.score ?? 0).padStart(2,'0')}</strong><small>{active ? 'CURRENT TURN' : 'PLAYER SCORE'}</small></div>; }
-function errorText(e: unknown) { return e instanceof Error ? e.message : 'Something went wrong. Please try again.'; }
+function errorText(e: unknown) {
+  if (e instanceof Error) return e.message;
+  if (e && typeof e === 'object') {
+    const err = e as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown };
+    const parts = [err.message, err.details, err.hint].filter((v): v is string => typeof v === 'string' && v.length > 0);
+    if (parts.length) return parts.join(' — ');
+    if (typeof err.code === 'string') return `Request failed (${err.code}). Check the Supabase database setup.`;
+  }
+  return 'Something went wrong. Please try again.';
+}
