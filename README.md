@@ -38,3 +38,7 @@ For production, deploy the Vite app to Vercel or another static host and set the
 - The room creator starts a rematch; the opponent joins the new room code. A coordinated one-click rematch invitation flow is a follow-up improvement.
 - The app refreshes state on Realtime events and polls every five seconds as a fallback.
 - Configure Supabase Auth rate limits and production abuse controls before opening the app publicly.
+
+## Deployment
+
+This project deploys to GitHub Pages automatically whenever changes are pushed to the `main` branch. The deployment workflow is also available for manual runs under GitHub Actions.
