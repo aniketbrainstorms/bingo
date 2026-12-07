@@ -71,7 +71,7 @@ begin
   if auth.uid() is null then raise exception 'Sign in is required'; end if;
   if exists(select 1 from public.players p join public.games g on g.id=p.game_id where p.id=auth.uid() and g.status <> 'finished') then raise exception 'You are already in an active game'; end if;
   loop
-    v_code := upper(substr(encode(gen_random_bytes(5),'hex'),1,6));
+    v_code := upper(substr(replace(gen_random_uuid()::text,'-',''),1,6));
     exit when not exists(select 1 from public.games where room_code=v_code);
   end loop;
   insert into public.games(room_code) values(v_code) returning * into v_game;
@@ -181,7 +181,7 @@ begin
   select slot,display_name into v_slot,v_name from public.players where game_id=p_game_id and id=auth.uid();
   if not found then raise exception 'You are not a player in this game'; end if;
   if v_slot=1 then
-    insert into public.games(room_code) values(upper(substr(encode(gen_random_bytes(5),'hex'),1,6))) returning * into v_new;
+    insert into public.games(room_code) values(upper(substr(replace(gen_random_uuid()::text,'-',''),1,6))) returning * into v_new;
     insert into public.players(id,game_id,slot,display_name) values(auth.uid(),v_new.id,1,v_name);
     return jsonb_build_object('game_id',v_new.id,'room_code',v_new.room_code);
   else
